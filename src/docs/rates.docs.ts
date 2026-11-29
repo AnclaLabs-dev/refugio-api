@@ -141,7 +141,7 @@ export const ratesPaths = {
         "Devuelve un valor por día: la última cotización de **mercado** registrada ese día (hora de Argentina, sin el spread de Refugio). Es **público**.",
         "",
         "- Pares disponibles: `USD/ARS`, `BTC/USD`, `USDT/USD`.",
-        "- Si no se envían fechas, devuelve los **últimos 30 días**.",
+        "- Período: `days` (últimos N días, incluido hoy) o `from`/`to`. Si se envía `from`, tiene prioridad sobre `days`. Sin ninguno, devuelve los **últimos 30 días**.",
         "- Rango máximo: 366 días.",
         "- Los días sin datos no aparecen en la lista. El historial se completa a medida que se consultan las cotizaciones.",
       ].join("\n"),
@@ -164,12 +164,19 @@ export const ratesPaths = {
           example: "ARS",
         },
         {
+          name: "days",
+          in: "query",
+          required: false,
+          description: "Últimos N días, incluido hoy (1 a 366). Alternativa a `from`",
+          schema: { type: "integer", minimum: 1, maximum: 366 },
+          example: 180,
+        },
+        {
           name: "from",
           in: "query",
           required: false,
-          description: "Fecha inicial (YYYY-MM-DD). Por defecto, 30 días antes de `to`",
+          description: "Fecha inicial (YYYY-MM-DD). Tiene prioridad sobre `days`. Por defecto, 30 días antes de `to`",
           schema: { type: "string", format: "date" },
-          example: "2026-11-01",
         },
         {
           name: "to",
@@ -177,7 +184,6 @@ export const ratesPaths = {
           required: false,
           description: "Fecha final (YYYY-MM-DD). Por defecto, hoy",
           schema: { type: "string", format: "date" },
-          example: "2026-11-24",
         },
       ],
       responses: {

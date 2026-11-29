@@ -8,8 +8,10 @@
 import { ratesPaths, ratesSchemas, ratesTag } from "./rates.docs";
 import { exchangePaths, exchangeSchemas, exchangeTag } from "./exchange.docs";
 import { summaryPaths, summarySchemas } from "./summary.docs";
+import { chatPaths, chatSchemas, chatTag } from "./chat.docs";
 import { aliasPaths, aliasRules, aliasSchemas, aliasTag } from "./alias.docs";
 import { transferPaths, transferSchemas, transferTag } from "./transfer.docs";
+import { historyPaths, historySchemas } from "./history.docs";
 
 const PROD_URL = "https://refugio-api-production-1c49e3aa.up.railway.app";
 
@@ -77,6 +79,7 @@ export const openApiSpec = {
     { name: "Billetera", description: "Billetera multimoneda y saldos del usuario autenticado" },
     ratesTag,
     exchangeTag,
+    chatTag,
     aliasTag,
     transferTag,
   ],
@@ -93,8 +96,10 @@ export const openApiSpec = {
       ...ratesSchemas,
       ...exchangeSchemas,
       ...summarySchemas,
+      ...chatSchemas,
       ...aliasSchemas,
       ...transferSchemas,
+      ...historySchemas,
       User: {
         type: "object",
         description: "Usuario completo (solo se devuelve al propio usuario)",
@@ -279,8 +284,10 @@ export const openApiSpec = {
     ...ratesPaths,
     ...exchangePaths,
     ...summaryPaths,
+    ...chatPaths,
     ...aliasPaths,
     ...transferPaths,
+    ...historyPaths,
     "/health": {
       get: {
         tags: ["Health"],
