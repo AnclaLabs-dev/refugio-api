@@ -49,6 +49,12 @@ const historyQuery = z
     quote: z.string({ error: "quote es obligatorio" }).trim().toUpperCase(),
     from: isoDate("from").optional(),
     to: isoDate("to").optional(),
+    days: z.coerce
+      .number({ error: "days debe ser un número" })
+      .int("days debe ser un número entero")
+      .min(1, "days debe ser al menos 1")
+      .max(MAX_RANGE_DAYS, `days no puede superar ${MAX_RANGE_DAYS}`)
+      .optional(),
   })
   .superRefine((q, ctx) => {
     if (!findPair(q.base, q.quote)) {
@@ -67,9 +73,10 @@ ratesRouter.get("/history", async (req, res) => {
     return;
   }
 
-  const { base, quote } = parsed.data;
+  const { base, quote, days } = parsed.data;
   const to = parsed.data.to ?? todayInArgentina();
-  const from = parsed.data.from ?? addDays(to, -30);
+  // Prioridad: from explícito > days (últimos N días, incluido hoy) > últimos 30 días
+  const from = parsed.data.from ?? addDays(to, days ? -(days - 1) : -30);
 
   const details: { field: string; message: string }[] = [];
   if (from > to) {
