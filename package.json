@@ -12,7 +12,8 @@
     "migrate:up": "node-pg-migrate up",
     "migrate:down": "node-pg-migrate down",
     "token": "node scripts/get-token.mjs",
-    "chat:test": "node scripts/chat-redteam.mjs"
+    "chat:test": "node scripts/chat-redteam.mjs",
+    "seed:rates": "node scripts/seed-rates.mjs"
   },
   "repository": {
     "type": "git",

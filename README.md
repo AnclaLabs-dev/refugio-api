@@ -47,6 +47,8 @@ La spec está en `src/docs/openapi.ts`. **Si agregás o cambiás un endpoint, ac
 - Las cotizaciones se guardan en `exchange_rates` y se reutilizan durante `RATES_TTL_MINUTES` (10 por defecto). Al vencer, se vuelven a consultar.
 - Cada actualización guarda el valor del día en `rate_history` (cierre diario), que alimenta `GET /rates/history`.
 - Si una fuente falla, se devuelve la última cotización guardada con `stale: true`.
+- `GET /rates/history` acepta `?days=N` (últimos N días, hasta 366) o `from`/`to`.
+- **Historial inicial:** `npm run seed:rates` carga los cierres diarios de los últimos 180 días (USD/ARS oficial desde ArgentinaDatos; BTC y USDT desde CoinGecko). No pisa días existentes y se puede correr varias veces. Opciones: `npm run seed:rates -- 365` (máximo del plan gratuito de CoinGecko) y `--dry-run` (muestra qué cargaría, sin escribir).
 - Variable opcional `COINGECKO_API_KEY` (clave Demo gratuita) para no depender del límite compartido por IP.
 - **Spread:** el dólar oficial usa la compra/venta real de los bancos. En cripto, CoinGecko da un solo precio de mercado y Refugio aplica su spread (`CRYPTO_SPREAD`, 1% por defecto): compra = mercado × 0,995, venta = mercado × 1,005.
 - **Pares en pesos:** BTC/ARS y USDT/ARS se calculan como cripto/USD × USD/ARS oficial.
