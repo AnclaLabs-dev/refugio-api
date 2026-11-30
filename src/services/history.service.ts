@@ -43,6 +43,9 @@ export interface HistoryItem {
   from: MovementSide | null;
   to: MovementSide | null;
   rate: string | null;
+  rate_source: string | null;
+  rate_fetched_at: Date | null;
+  email_status: "PENDING" | "SENT" | "FAILED";
   counterparty: { name: string | null; alias: string } | null;
   created_at: Date;
 }
@@ -58,6 +61,9 @@ interface HistoryRow {
   to_amount: string | null;
   to_balance_after: string | null;
   rate: string | null;
+  rate_source: string | null;
+  rate_fetched_at: Date | null;
+  email_status: "PENDING" | "SENT" | "FAILED";
   counterparty_name: string | null;
   counterparty_alias: string | null;
   created_at: Date;
@@ -109,6 +115,7 @@ export async function listTransactions(
             TRUNC(t.to_amount, tc.decimals)::text AS to_amount,
             TRUNC(t.to_balance_after, tc.decimals)::text AS to_balance_after,
             trim_scale(t.rate)::text AS rate,
+            t.rate_source, t.rate_fetched_at, t.email_status::text AS email_status,
             cu.name AS counterparty_name, cu.alias AS counterparty_alias,
             t.created_at,
             to_char(t.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_created_at
@@ -158,6 +165,9 @@ export async function listTransactions(
       from: side(row.from_currency, row.from_amount, row.from_balance_after),
       to: side(row.to_currency, row.to_amount, row.to_balance_after),
       rate: row.rate,
+      rate_source: row.rate_source,
+      rate_fetched_at: row.rate_fetched_at,
+      email_status: row.email_status,
       counterparty: row.counterparty_alias ? { name: row.counterparty_name, alias: row.counterparty_alias } : null,
       created_at: row.created_at,
     })),

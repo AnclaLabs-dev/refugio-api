@@ -5,6 +5,9 @@ const exampleSent = {
   from: { currency: "USD", amount: "1000.00", balance_after: "500.00" },
   to: null,
   rate: null,
+  rate_source: null,
+  rate_fetched_at: null,
+  email_status: "PENDING",
   counterparty: { name: "Gabriel Rey", alias: "gabrielrey9695.517e13" },
   created_at: "2026-11-27T16:20:35.948Z",
 };
@@ -16,6 +19,9 @@ const exampleBuy = {
   from: { currency: "USD", amount: "100.00", balance_after: "400.00" },
   to: { currency: "BTC", amount: "0.00110404", balance_after: "0.00110404" },
   rate: "0.0000110404",
+  rate_source: "coingecko.com + dolarapi.com",
+  rate_fetched_at: "2026-11-26T18:58:10.000Z",
+  email_status: "PENDING",
   counterparty: null,
   created_at: "2026-11-26T18:59:43.606Z",
 };
@@ -27,6 +33,9 @@ const exampleDeposit = {
   from: null,
   to: { currency: "ARS", amount: "15000.50", balance_after: "15000.50" },
   rate: null,
+  rate_source: null,
+  rate_fetched_at: null,
+  email_status: "PENDING",
   counterparty: null,
   created_at: "2026-11-25T12:00:00.000Z",
 };
@@ -52,7 +61,7 @@ export const historySchemas = {
   },
   HistoryItem: {
     type: "object",
-    required: ["id", "type", "direction", "from", "to", "rate", "counterparty", "created_at"],
+    required: ["id", "type", "direction", "from", "to", "rate", "rate_source", "rate_fetched_at", "email_status", "counterparty", "created_at"],
     properties: {
       id: { type: "string", format: "uuid" },
       type: { type: "string", enum: ["DEPOSIT", "BUY", "SELL", "EXCHANGE", "TRANSFER"] },
@@ -68,6 +77,23 @@ export const historySchemas = {
         description: "Lo que entró. null en transferencias enviadas",
       },
       rate: { type: "string", nullable: true, description: "Solo en conversiones" },
+      rate_source: {
+        type: "string",
+        nullable: true,
+        description: "Fuente de la cotización. Solo en conversiones (BUY, SELL, EXCHANGE); null en depósitos y transferencias",
+        example: "coingecko.com + dolarapi.com",
+      },
+      rate_fetched_at: {
+        type: "string",
+        format: "date-time",
+        nullable: true,
+        description: "Hora de la cotización usada. Solo en conversiones (BUY, SELL, EXCHANGE); null en depósitos y transferencias",
+      },
+      email_status: {
+        type: "string",
+        enum: ["PENDING", "SENT", "FAILED"],
+        description: "Estado del correo de confirmación de la operación",
+      },
       counterparty: {
         allOf: [{ $ref: "#/components/schemas/PublicProfile" }],
         nullable: true,
@@ -91,6 +117,7 @@ export const historyPaths = {
         "- `DEPOSIT`: solo `to` (lo que se cargó).",
         "- `TRANSFER` enviada (`direction: sent`): solo `from`. Recibida (`direction: received`): solo `to`. `counterparty` es la otra persona.",
         "- `BUY` / `SELL` / `EXCHANGE`: `from` (lo que se entregó), `to` (lo que se recibió) y `rate`.",
+        "- `rate_source` y `rate_fetched_at` solo vienen en conversiones; en recargas y transferencias son `null`.",
         "",
         "**Pestañas típicas:** Todos (sin filtros), Ingresos (`flow=in`), Egresos (`flow=out`), Conversiones (`type=BUY,SELL,EXCHANGE`).",
         "",
