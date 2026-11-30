@@ -12,6 +12,7 @@ import { summaryRouter } from "./routes/summary.routes";
 import { chatRouter } from "./routes/chat.routes";
 import { aliasRouter } from "./routes/alias.routes";
 import { transferRouter } from "./routes/transfer.routes";
+import { goalsRouter } from "./routes/goals.routes";
 import { openApiSpec } from "./docs/openapi";
 
 export const app = express();
@@ -34,6 +35,7 @@ app.use("/exchange", exchangeRouter);
 app.use("/chat", chatRouter);
 app.use("/aliases", aliasRouter);
 app.use("/transfers", transferRouter);
+app.use("/goals", goalsRouter);
 
 // Documentación de la API (Swagger)
 app.get("/api-docs.json", (_req, res) => {
