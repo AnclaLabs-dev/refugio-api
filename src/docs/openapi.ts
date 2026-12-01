@@ -12,6 +12,7 @@ import { chatPaths, chatSchemas, chatTag } from "./chat.docs";
 import { aliasPaths, aliasRules, aliasSchemas, aliasTag } from "./alias.docs";
 import { transferPaths, transferSchemas, transferTag } from "./transfer.docs";
 import { historyPaths, historySchemas } from "./history.docs";
+import { goalsPaths, goalsSchemas, goalsTag } from "./goals.docs";
 
 const PROD_URL = "https://refugio-api-production-1c49e3aa.up.railway.app";
 
@@ -82,6 +83,7 @@ export const openApiSpec = {
     chatTag,
     aliasTag,
     transferTag,
+    goalsTag,
   ],
   components: {
     securitySchemes: {
@@ -100,6 +102,7 @@ export const openApiSpec = {
       ...aliasSchemas,
       ...transferSchemas,
       ...historySchemas,
+      ...goalsSchemas,
       User: {
         type: "object",
         description: "Usuario completo (solo se devuelve al propio usuario)",
@@ -288,6 +291,7 @@ export const openApiSpec = {
     ...aliasPaths,
     ...transferPaths,
     ...historyPaths,
+    ...goalsPaths,
     "/health": {
       get: {
         tags: ["Health"],

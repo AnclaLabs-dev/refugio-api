@@ -188,6 +188,43 @@ async function loadPriceHistory(until: string): Promise<PriceRow[]> {
   return result.rows;
 }
 
+// ---------- Patrimonio actual (lo usan también las metas de ahorro) ----------
+
+export interface NetWorth {
+  totalUsd: Dec;
+  valuedAt: Date;
+  stale: boolean;
+}
+
+/**
+ * Patrimonio actual del usuario en USD a precio de mercado.
+ * Devuelve null si no hay cotizaciones para valuar (por ejemplo, fuentes externas caídas).
+ */
+export async function getNetWorth(firebaseUid: string): Promise<NetWorth | null> {
+  let market: MarketRate[];
+  try {
+    market = await getMarketRates();
+  } catch (err) {
+    if (err instanceof RatesUnavailableError) return null;
+    throw err;
+  }
+
+  const rows = await loadBalances(firebaseUid);
+  const prices: Prices = {};
+  for (const r of market) {
+    if (r.pair === "USD/ARS" || r.pair === "BTC/USD" || r.pair === "USDT/USD") prices[r.pair] = r.mid;
+  }
+  const value = valuate(new Map(rows.map((r) => [r.currency_code, new Dec(r.amount)])), prices);
+  if (!value) return null;
+
+  const used = market.filter((r) => !r.derived);
+  return {
+    totalUsd: value.usd,
+    valuedAt: used.reduce((min, r) => (r.fetched_at < min ? r.fetched_at : min), used[0].fetched_at),
+    stale: used.some((r) => r.stale),
+  };
+}
+
 // ---------- Resumen ----------
 
 export async function getWalletSummary(firebaseUid: string, days: number): Promise<WalletSummary> {

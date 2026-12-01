@@ -39,6 +39,8 @@ La spec está en `src/docs/openapi.ts`. **Si agregás o cambiás un endpoint, ac
 | POST   | `/exchange`                   | Sí   | Convertir entre ARS, USD, USDT y BTC     |
 | GET    | `/wallet/summary`             | Sí   | Patrimonio total, composición y evolución diaria |
 | POST   | `/chat`                       | Sí   | Asistente financiero (Gemini), solo lectura |
+| GET/POST | `/goals`                    | Sí   | Meta de ahorro activa (con progreso) e historial; crear meta |
+| PATCH/DELETE | `/goals/{id}`           | Sí   | Editar o dar de baja la meta |
 
 ## Cotizaciones (caché)
 
@@ -74,6 +76,13 @@ La spec está en `src/docs/openapi.ts`. **Si agregás o cambiás un endpoint, ac
 - **Respuesta estructurada** validada con zod: `{ type: "answer" | "refusal", message, suggestions }`.
 - **Límite:** `CHAT_MESSAGES_PER_MINUTE` (10) y `CHAT_MESSAGES_PER_DAY` (200) por usuario.
 - **Pruebas de ataques:** `npm run chat:test -- <email> <password> [url]` manda consultas válidas, inyecciones de prompt, pedidos de datos ajenos y contenido inapropiado, y verifica que los saldos no cambien.
+
+## Metas de ahorro (/goals)
+
+- Una sola meta activa por usuario (índice único en `savings_goals`); las anteriores quedan como historial (`is_active = false`).
+- El progreso (`current_usd`, `remaining_usd`, `percent`, `achieved`) se calcula sobre el patrimonio total en USD a precio de mercado, el mismo valor que `total_usd` de `GET /wallet/summary`.
+- Dar de baja (`DELETE`) no borra la meta: la pasa al historial.
+- Tests: `tests/goals.test.ts`.
 
 ## Desarrollo local
 
