@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAuth } from "../middlewares/auth";
 import { validateBody } from "../middlewares/validate";
 import { aliasSchema } from "../services/alias.service";
+import { notifyTransfer } from "../services/email.service";
 import { createTransfer, TRANSFER_DAILY_LIMITS, TransferError } from "../services/transfer.service";
 import { AMOUNT_FORMAT, amountSchema, fiatCurrencySchema, idempotencyKeySchema } from "../validation/money";
 
@@ -49,6 +50,9 @@ transferRouter.post("/", validateBody(transferSchema), async (req, res) => {
   try {
     const { transfer, replayed } = await createTransfer(req.user!.uid, to_alias, currency, amount, idempotency_key);
     res.status(replayed ? 200 : 201).json({ transfer, replayed });
+    if (!replayed) {
+      notifyTransfer(transfer.id);
+    }
   } catch (err) {
     if (err instanceof TransferError) {
       res.status(err.status).json({ error: err.message });

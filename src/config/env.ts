@@ -24,6 +24,11 @@ const envSchema = z.object({
   AI_FALLBACK_MODELS: z.string().min(1).default("openrouter/free"),
   CHAT_MESSAGES_PER_MINUTE: z.coerce.number().int().min(1).default(10),
   CHAT_MESSAGES_PER_DAY: z.coerce.number().int().min(1).default(200),
+  AWS_REGION: z.string().min(1).default("us-east-2"),
+  AWS_ACCESS_KEY_ID: z.string().optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().optional(),
+  AWS_SES_FROM_EMAIL: z.string().email().default("refugio.anclalabs@gmail.com"),
+  APP_URL: z.string().url().default("https://refugio-web.vercel.app"),
 });
 
 const parsed = envSchema.safeParse(process.env);

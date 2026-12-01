@@ -28,6 +28,7 @@
   },
   "homepage": "https://github.com/AnclaLabs-dev/refugio-api#readme",
   "dependencies": {
+    "@aws-sdk/client-ses": "^3.1182.0",
     "cors": "^2.8.6",
     "decimal.js": "^10.6.0",
     "dotenv": "^18.0.10",

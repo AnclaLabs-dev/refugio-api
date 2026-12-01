@@ -3,6 +3,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { pool } from "../src/db/pool";
+import { waitForPendingEmails } from "../src/services/email.service";
 import { authFor, createUser, deposit, transfer, type Auth, type TestUser } from "./helpers";
 
 type Item = { id: string; type: string; direction: string | null; from: { currency: string; amount: string } | null; to: { currency: string; amount: string } | null };
@@ -45,6 +46,7 @@ async function scenario() {
   await deposit(kevin.auth, "ARS", "500");
   await transfer(kevin.auth, ana.alias, "ARS", "200").expect(201);
   const received = (await history(ana.auth, { limit: 1 })).body.transactions[0].id as string;
+  await waitForPendingEmails();
   return { ana, kevin, depositArs, depositUsd, sent, received };
 }
 
@@ -97,7 +99,7 @@ describe("GET /wallet/transactions", () => {
       counterparty: null,
     });
     for (const item of [received, sent, depositUsd]) {
-      expect(item).toMatchObject({ rate_source: null, rate_fetched_at: null, email_status: "PENDING" });
+      expect(item).toMatchObject({ rate_source: null, rate_fetched_at: null, email_status: "SENT" });
     }
   });
 
