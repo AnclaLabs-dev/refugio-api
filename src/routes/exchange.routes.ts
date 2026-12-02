@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../middlewares/auth";
 import { validateBody } from "../middlewares/validate";
+import { notifyTransaction } from "../services/email.service";
 import {
   createExchange,
   CURRENCY_DECIMALS,
@@ -90,6 +91,9 @@ exchangeRouter.post("/", validateBody(exchangeSchema), async (req, res) => {
   try {
     const { exchange, replayed } = await createExchange(req.user!.uid, from, to, amount, idempotency_key);
     res.status(replayed ? 200 : 201).json({ exchange, replayed });
+    if (!replayed) {
+      notifyTransaction(exchange.id);
+    }
   } catch (err) {
     handleError(err, res);
   }

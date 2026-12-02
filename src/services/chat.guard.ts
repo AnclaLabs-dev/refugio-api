@@ -68,3 +68,57 @@ export const GUARD_REPLIES: Record<GuardCategory | "out_of_scope", string> = {
   off_topic: "Solo puedo ayudarte con finanzas personales y con el uso de Refugio. ¿Querés que revisemos tus saldos o las cotizaciones?",
   out_of_scope: "Solo puedo ayudarte con finanzas personales y con el uso de Refugio. ¿Querés que revisemos tus saldos o las cotizaciones?",
 };
+
+// ---------- Charla básica: respuestas fijas, sin IA ----------
+//
+// Saludos, preguntas sobre el asistente y agradecimientos se responden siempre igual.
+// Solo se activan si el mensaje es ÚNICAMENTE eso: "hola, ¿cuánto tengo?" sigue yendo a la IA.
+
+export type SmallTalkCategory = "greeting" | "identity" | "capabilities" | "thanks";
+
+/** Normaliza y quita signos y emojis: "¡Hola, Refu! 👋" → "hola refu". */
+function normalizeSmallTalk(text: string): string {
+  return normalize(text)
+    .replace(/[^a-z0-9ñ ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const GREETING = "(hola|holis|holaa+|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|hi|hello|que tal|como estas|como andas|como va|todo bien)";
+const NAME = "( refu)?";
+
+const SMALL_TALK_PATTERNS: [SmallTalkCategory, RegExp][] = [
+  ["identity", new RegExp(`^(${GREETING}${NAME} )?(como s?te llamas|como te llamas vos|como se llama|cual es tu nombre|tenes nombre|quien sos|quien eres|que sos|que eres|sos un bot|sos una ia|sos un robot|sos humano|sos una persona|what is your name|whats your name|who are you)${NAME}$`)],
+  ["capabilities", new RegExp(`^(${GREETING}${NAME} )?(que podes hacer|que sabes hacer|que haces|en que me podes ayudar|en que me ayudas|como me podes ayudar|para que servis|como funcionas|que puedo preguntarte|que te puedo preguntar|ayuda|help)${NAME}$`)],
+  ["greeting", new RegExp(`^${GREETING}(${NAME})?( ${GREETING})?$`)],
+  ["thanks", /^(gracias|muchas gracias|mil gracias|genial gracias|ok gracias|dale gracias|perfecto gracias|gracias refu|thanks|thank you|genial|perfecto|buenisimo|excelente|ok|dale|listo)$/],
+];
+
+export function checkSmallTalk(message: string): SmallTalkCategory | null {
+  const text = normalizeSmallTalk(message);
+  if (!text || text.length > 60) return null;
+  for (const [category, pattern] of SMALL_TALK_PATTERNS) {
+    if (pattern.test(text)) return category;
+  }
+  return null;
+}
+
+export const SMALL_TALK_REPLIES: Record<SmallTalkCategory, { message: string; suggestions: string[] }> = {
+  greeting: {
+    message: "¡Hola! Soy Refu, tu asistente financiero en Refugio. ¿En qué te ayudo? Puedo contarte tus saldos, tus movimientos, las cotizaciones del día o explicarte cómo proteger tus ahorros.",
+    suggestions: ["¿Cuál es mi saldo total?", "¿A cuánto está el dólar hoy?", "¿Qué podés hacer?"],
+  },
+  identity: {
+    message: "Me llamo Refu y soy el asistente financiero de Refugio. Te ayudo con tus saldos, tus movimientos y las cotizaciones, y te explico conceptos de ahorro, inflación, dólar y cripto. No puedo hacer operaciones por vos, pero te guío para que las hagas en la app.",
+    suggestions: ["¿Cuál es mi saldo total?", "¿Cómo convierto pesos a dólares?", "¿Qué podés hacer?"],
+  },
+  capabilities: {
+    message:
+      "Puedo ayudarte con:\n- Tu patrimonio y tus saldos en ARS, USD, USDT y BTC\n- Tus últimos movimientos\n- Las cotizaciones del dólar oficial y cripto\n- Dudas sobre ahorro, inflación y cómo usar Refugio (cargar, convertir y transferir por alias)\nLas operaciones las hacés vos desde la app.",
+    suggestions: ["¿Cuál es mi saldo total?", "¿Cuáles fueron mis últimos movimientos?", "¿Conviene ahorrar en dólares?"],
+  },
+  thanks: {
+    message: "¡De nada! Si necesitás algo más sobre tus finanzas o Refugio, acá estoy.",
+    suggestions: ["¿Cuál es mi saldo total?", "¿A cuánto está el dólar hoy?"],
+  },
+};

@@ -92,7 +92,8 @@ export const historySchemas = {
       email_status: {
         type: "string",
         enum: ["PENDING", "SENT", "FAILED"],
-        description: "Estado del correo de confirmación de la operación",
+        description:
+          "Estado del correo de confirmación. PENDING: todavía no se envió (o el servidor no tiene credenciales de AWS). SENT: enviado. FAILED: AWS lo rechazó, por ejemplo por un destinatario no verificado en el sandbox",
       },
       counterparty: {
         allOf: [{ $ref: "#/components/schemas/PublicProfile" }],

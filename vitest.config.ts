@@ -6,6 +6,8 @@ export default defineConfig({
     env: {
       DATABASE_URL: resolveTestDatabaseUrl(),
       FIREBASE_SERVICE_ACCOUNT: "{}",
+      AWS_ACCESS_KEY_ID: "test",
+      AWS_SECRET_ACCESS_KEY: "test",
     },
     globalSetup: ["./tests/global-setup.ts"],
     setupFiles: ["./tests/setup.ts"],

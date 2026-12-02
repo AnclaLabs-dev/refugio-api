@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAuth } from "../middlewares/auth";
 import { validateBody } from "../middlewares/validate";
 import { createDeposit, DepositError, DEPOSIT_LIMITS } from "../services/deposit.service";
+import { notifyTransaction } from "../services/email.service";
 import { AMOUNT_FILTER_RULES, decodeCursor, HISTORY_CURRENCIES, listTransactions, TRANSACTION_TYPES } from "../services/history.service";
 import { getWalletByFirebaseUid } from "../services/wallet.service";
 import { isoDateSchema } from "../validation/date";
@@ -80,6 +81,9 @@ walletRouter.post("/deposit", validateBody(depositSchema), async (req, res) => {
   try {
     const { deposit, replayed } = await createDeposit(req.user!.uid, currency, amount, idempotency_key);
     res.status(replayed ? 200 : 201).json({ deposit, replayed });
+    if (!replayed) {
+      notifyTransaction(deposit.id);
+    }
   } catch (err) {
     if (err instanceof DepositError) {
       res.status(err.status).json({ error: err.message });
