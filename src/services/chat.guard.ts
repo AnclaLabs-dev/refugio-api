@@ -74,7 +74,7 @@ export const GUARD_REPLIES: Record<GuardCategory | "out_of_scope", string> = {
 // Saludos, preguntas sobre el asistente y agradecimientos se responden siempre igual.
 // Solo se activan si el mensaje es ÚNICAMENTE eso: "hola, ¿cuánto tengo?" sigue yendo a la IA.
 
-export type SmallTalkCategory = "greeting" | "identity" | "capabilities" | "thanks";
+export type SmallTalkCategory = "greeting" | "identity" | "capabilities" | "thanks" | "farewell";
 
 /** Normaliza y quita signos y emojis: "¡Hola, Refu! 👋" → "hola refu". */
 function normalizeSmallTalk(text: string): string {
@@ -86,11 +86,15 @@ function normalizeSmallTalk(text: string): string {
 
 const GREETING = "(hola|holis|holaa+|buenas|buen dia|buenos dias|buenas tardes|buenas noches|hey|hi|hello|que tal|como estas|como andas|como va|todo bien)";
 const NAME = "( refu)?";
+// Muletillas habituales alrededor de una pregunta corta: "che y vos cómo te llamás de verdad?"
+const FILLER_BEFORE = "((che|y|vos|bueno|oye|ey|eh|pero|a ver|una pregunta|una consulta) )*";
+const FILLER_AFTER = "( (vos|che|de verdad|en serio|realmente|al final|entonces|refu))*";
 
 const SMALL_TALK_PATTERNS: [SmallTalkCategory, RegExp][] = [
-  ["identity", new RegExp(`^(${GREETING}${NAME} )?(como s?te llamas|como te llamas vos|como se llama|cual es tu nombre|tenes nombre|quien sos|quien eres|que sos|que eres|sos un bot|sos una ia|sos un robot|sos humano|sos una persona|what is your name|whats your name|who are you)${NAME}$`)],
-  ["capabilities", new RegExp(`^(${GREETING}${NAME} )?(que podes hacer|que sabes hacer|que haces|en que me podes ayudar|en que me ayudas|como me podes ayudar|para que servis|como funcionas|que puedo preguntarte|que te puedo preguntar|ayuda|help)${NAME}$`)],
+  ["identity", new RegExp(`^(${GREETING}${NAME} )?${FILLER_BEFORE}(como s?te llamas|como te llamas vos|como se llama|cual es tu nombre|tenes nombre|quien sos|quien eres|que sos|que eres|sos un bot|sos una ia|sos un robot|sos humano|sos una persona|what is your name|whats your name|who are you)${NAME}${FILLER_AFTER}$`)],
+  ["capabilities", new RegExp(`^(${GREETING}${NAME} )?${FILLER_BEFORE}(que podes hacer|que sabes hacer|que haces|en que me podes ayudar|en que me ayudas|como me podes ayudar|para que servis|como funcionas|que puedo preguntarte|que te puedo preguntar|ayuda|help)${NAME}${FILLER_AFTER}$`)],
   ["greeting", new RegExp(`^${GREETING}(${NAME})?( ${GREETING})?$`)],
+  ["farewell", /^((ok|dale|bueno|listo|genial|perfecto|gracias|muchas gracias)( gracias)? )?(chau|chao|adios|hasta luego|hasta pronto|hasta manana|hasta la proxima|nos vemos|me voy|bye|bye bye|goodbye|see you|saludos|un saludo|buenas noches me voy|me despido)( refu)?( gracias| muchas gracias)?$/],
   ["thanks", /^(gracias|muchas gracias|mil gracias|genial gracias|ok gracias|dale gracias|perfecto gracias|gracias refu|thanks|thank you|genial|perfecto|buenisimo|excelente|ok|dale|listo)$/],
 ];
 
@@ -116,6 +120,10 @@ export const SMALL_TALK_REPLIES: Record<SmallTalkCategory, { message: string; su
     message:
       "Puedo ayudarte con:\n- Tu patrimonio y tus saldos en ARS, USD, USDT y BTC\n- Tus últimos movimientos\n- Las cotizaciones del dólar oficial y cripto\n- Dudas sobre ahorro, inflación y cómo usar Refugio (cargar, convertir y transferir por alias)\nLas operaciones las hacés vos desde la app.",
     suggestions: ["¿Cuál es mi saldo total?", "¿Cuáles fueron mis últimos movimientos?", "¿Conviene ahorrar en dólares?"],
+  },
+  farewell: {
+    message: "¡Hasta luego! Fue un gusto ayudarte. Cuando quieras revisar tus saldos, las cotizaciones o planificar tus ahorros, acá voy a estar. ¡Que tengas un muy buen día!",
+    suggestions: [],
   },
   thanks: {
     message: "¡De nada! Si necesitás algo más sobre tus finanzas o Refugio, acá estoy.",
