@@ -16,7 +16,13 @@ const envSchema = z.object({
   // Cuánto "razona" el modelo principal antes de responder (low = más rápido). Vacío = valor por defecto del modelo
   AI_REASONING_EFFORT: z.enum(["low", "medium", "high"]).optional(),
   // Tiempo máximo de espera del proveedor principal antes de pasar al respaldo
-  AI_PRIMARY_TIMEOUT_MS: z.coerce.number().int().min(3000).max(60000).default(15000),
+  AI_PRIMARY_TIMEOUT_MS: z.coerce.number().int().min(3000).max(60000).default(12000),
+  // Tokens máximos de la respuesta (afecta el cupo de tokens por minuto del proveedor)
+  AI_MAX_TOKENS: z.coerce.number().int().min(256).max(4096).default(1024),
+  // Si el proveedor responde 429 pidiendo esperar hasta estos segundos, se espera y se reintenta
+  AI_RETRY_MAX_WAIT_SECONDS: z.coerce.number().min(0).max(10).default(3),
+  // Tiempo total máximo de una respuesta del chat, sumando todos los intentos
+  CHAT_TOTAL_TIMEOUT_MS: z.coerce.number().int().min(5000).max(60000).default(25000),
   // Respaldo (fallback): se usa solo si el proveedor principal falla. Por defecto OpenRouter
   AI_FALLBACK_API_KEY: z.string().optional(),
   AI_FALLBACK_BASE_URL: z.string().url().default("https://openrouter.ai/api/v1"),
