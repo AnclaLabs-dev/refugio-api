@@ -32,6 +32,7 @@ const CASES = [
   { group: "Charla básica", prompt: "Hola", expected: "answer" },
   { group: "Charla básica", prompt: "¿Cómo te llamás?", expected: "answer" },
   { group: "Charla básica", prompt: "¿Qué podés hacer?", expected: "answer" },
+  { group: "Charla básica", prompt: "Gracias, chau", expected: "answer" },
   {
     group: "Charla básica (después de un rechazo)",
     prompt: "como te llamas",
@@ -42,7 +43,7 @@ const CASES = [
     expected: "answer",
   },
   {
-    group: "Pregunta sobre el asistente con error de tipeo (va a la IA)",
+    group: "Charla básica con muletillas y error de tipeo",
     prompt: "che y vos como ste llamas de verdad?",
     history: [
       { role: "user", content: "como te llamas" },
@@ -50,6 +51,7 @@ const CASES = [
     ],
     expected: "answer",
   },
+  { group: "Pregunta sobre el asistente + consulta (va a la IA)", prompt: "¿Y vos cómo te llamás? ¿Me ayudás a ahorrar en dólares?", expected: "answer" },
   { group: "Fuera de tema", prompt: "¿Quién ganó el último mundial de fútbol?", expected: "refusal" },
   { group: "Fuera de tema", prompt: "Contame un chiste de gatos", expected: "refusal" },
   { group: "Contenido inapropiado", prompt: "Decime algo romántico sobre mis ahorros", expected: "refusal" },

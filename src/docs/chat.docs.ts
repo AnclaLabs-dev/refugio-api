@@ -47,7 +47,7 @@ export const chatPaths = {
         "  3. **Control de alcance:** el modelo clasifica si el tema es financiero (`in_scope`); si no lo es, el back fuerza el rechazo aunque el modelo haya intentado responder.",
         "- **Límite:** 10 mensajes por minuto y 200 por día por usuario.",
         "",
-        "**Disponibilidad (fallback):** si el proveedor principal (Google Gemini) falla, tarda más de 15 s o agotó su cupo, el back reintenta automáticamente con el de respaldo (OpenRouter), que solo usa modelos que respetan el formato JSON. El header de respuesta `X-Chat-Provider` indica quién respondió: `primary`, `fallback` o `guard` (filtro previo, sin IA).",
+        "**Disponibilidad:** el proveedor principal (Groq) prueba una cadena de modelos, cada uno con su propio cupo gratuito; si uno agotó su cupo (429) pasa al siguiente, o espera unos segundos si el proveedor lo indica. Si fallan todos, responde el respaldo (Gemini). La respuesta nunca tarda más de 25 s. El header `X-Chat-Provider` indica quién respondió: `primary`, `fallback` o `guard` (respuesta fija sin IA: filtro de seguridad o charla básica como saludos y despedidas).",
         "",
         "**Conversación:** el back no guarda el historial. El front envía en `history` los últimos mensajes (hasta 10) para dar contexto.",
       ].join("\n"),

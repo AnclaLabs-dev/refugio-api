@@ -67,6 +67,9 @@ La spec está en `src/docs/openapi.ts`. **Si agregás o cambiás un endpoint, ac
 - Proveedor: **Google Gemini** a través de su API compatible con OpenAI. Se configura con `AI_API_KEY`, `AI_MODEL` y `AI_BASE_URL`, así que se puede cambiar de proveedor sin tocar código.
 - **Fallback:** si Gemini falla (caído, cupo agotado, demora de más de 15 s o respuesta vacía), el back reintenta automáticamente con **OpenRouter** (`AI_FALLBACK_API_KEY`, `AI_FALLBACK_MODELS`). A OpenRouter se le exige `require_parameters: true`, así que solo responden modelos que respetan el formato JSON. El header `X-Chat-Provider` indica quién respondió.
 - **Velocidad:** `AI_REASONING_EFFORT=low` reduce el razonamiento interno de Gemini (respuestas más rápidas) y `AI_PRIMARY_TIMEOUT_MS` define cuánto esperar a Gemini antes de pasar al respaldo (15 s por defecto).
+- **Capacidad (cadena de modelos):** `AI_MODEL` acepta una lista separada por comas (por ejemplo `openai/gpt-oss-20b,openai/gpt-oss-120b,qwen/qwen3.8-27b`). En Groq el cupo gratuito es por organización y por modelo (8.000 tokens por minuto), así que cada modelo suma capacidad: si uno responde 429, se prueba el siguiente; si pide esperar poco (`retry-after` ≤ `AI_RETRY_MAX_WAIT_SECONDS`), se reintenta. `CHAT_TOTAL_TIMEOUT_MS` (25 s) limita la espera total.
+- **Charla básica sin IA:** saludos, despedidas, agradecimientos y preguntas sobre el asistente tienen respuesta fija (no gastan cupo).
+- No correr `npm run chat:test` contra producción durante una demo: usa el mismo cupo que los usuarios.
 - **Solo lectura:** el asistente no puede mover dinero.
 - **Sin datos ajenos:** el modelo solo recibe datos del usuario autenticado (saldos, patrimonio, últimos 10 movimientos y cotizaciones). De la contraparte de una transferencia, solo nombre y alias.
 - **Solo temas financieros**, con tres capas de defensa:
